@@ -56,5 +56,9 @@ class GroundBlock extends SpriteComponent with HasGameReference<EmberQuestGame> 
     }//end of if
 
     super.update(dt);
+
+    if (game.health <= 0) {
+      removeFromParent();
+    }//end of if
   }//end of update
 }//end of GroundBlock

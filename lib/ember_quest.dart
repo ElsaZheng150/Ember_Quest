@@ -38,11 +38,11 @@ class EmberQuestGame extends FlameGame
     ]);
 
     camera.viewfinder.anchor = Anchor.topLeft;
-    initializeGame();
-  }//end of onload
+    initializeGame(true);
+  }//end of onLoad
 
-  void initializeGame() {
-    //assume that size.x < 3200
+  void initializeGame(bool loadHud) {
+    //Assume that size.x < 3200
     final segmentsToLoad = (size.x / 640).ceil();
     segmentsToLoad.clamp(0, segments.length);
 
@@ -53,9 +53,17 @@ class EmberQuestGame extends FlameGame
     _ember = EmberPlayer(
       position: Vector2(128, canvasSize.y - 128),
     );
-    world.add(_ember);
-    camera.viewport.add(Hud());
-  }//end of initializeGame
+    add(_ember);
+    if (loadHud) {
+      add(Hud());
+    }//end of if
+  }//end of initialize Game
+
+  void reset() {
+    starsCollected = 0;
+    health = 3;
+    initializeGame(false);
+  }//end of reset
 
   void loadGameSegments(int segmentIndex, double xPositionOffset) {
     for (final block in segments[segmentIndex]) {
@@ -89,4 +97,12 @@ class EmberQuestGame extends FlameGame
       }//end of switch
     }//end of for loop
   }//end of loadGameSegments
+
+  @override
+  void update(double dt) {
+    if (health <= 0) {
+      overlays.add('GameOver');
+    }//end of if
+    super.update(dt);
+  }//end of update
 }//end of EmberQuestGame
