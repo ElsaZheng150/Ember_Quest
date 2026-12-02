@@ -9,6 +9,7 @@ class WaterEnemy extends SpriteAnimationComponent
   double xOffset;
 
   final Vector2 velocity = Vector2.zero();
+  bool isPopped = false;
 
   WaterEnemy({
     required this.gridPosition,
@@ -41,6 +42,20 @@ class WaterEnemy extends SpriteAnimationComponent
       ),
     );
   }//end of onLoad
+
+  //Shrinks the drop away. Safe to call more than once.
+  void pop() {
+    //Make sure a drop can only be popped one time.
+    if (isPopped) return;
+    isPopped = true;
+    add(
+      ScaleEffect.to(
+        Vector2.zero(),
+        EffectController(duration: 0.15),
+        onComplete: removeFromParent,
+      ),
+    );
+  }//end of pop
 
   @override
   void update(double dt) {

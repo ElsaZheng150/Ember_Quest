@@ -17,7 +17,7 @@ class MainMenu extends StatelessWidget {
       child: Center(
         child: Container(
           padding: const EdgeInsets.all(10.0),
-          height: 250,
+          height: 330,
           width: 300,
           decoration: const BoxDecoration(
             color: blackTextColor,
@@ -59,7 +59,9 @@ class MainMenu extends StatelessWidget {
               const Text(
                 '''Use WASD or Arrow Keys for movement.
 Space bar to jump.
-Collect as many stars as you can and avoid enemies!''',
+F to shoot a fireball.
+Collect as many stars as you can and avoid enemies!
+Grab the purple star to be invincible for 15 seconds!''',
                 textAlign: TextAlign.center,
                 style: TextStyle(
                   color: whiteTextColor,

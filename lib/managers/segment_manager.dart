@@ -2,6 +2,7 @@ import 'package:flame/components.dart';
 import '../actors/water_enemy.dart';
 import '../objects/ground_block.dart';
 import '../objects/platform_block.dart';
+import '../objects/power_up.dart';
 import '../objects/star.dart';
 
 class Block {
@@ -28,6 +29,7 @@ final segment0 = [
   Block(Vector2(3, 0), GroundBlock),
   Block(Vector2(4, 0), GroundBlock),
   Block(Vector2(5, 0), GroundBlock),
+  Block(Vector2(3, 1), PowerUp),
   Block(Vector2(5, 1), WaterEnemy),
   Block(Vector2(5, 3), PlatformBlock),
   Block(Vector2(6, 0), GroundBlock),

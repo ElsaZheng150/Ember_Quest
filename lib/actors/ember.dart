@@ -1,5 +1,5 @@
 import 'package:flame/components.dart';
-import 'package:flutter/cupertino.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../ember_quest.dart';
 import 'package:flame/collisions.dart';
@@ -7,6 +7,8 @@ import '../objects/ground_block.dart';
 import '../objects/platform_block.dart';
 import 'package:flame/effects.dart';
 import '../objects/star.dart';
+import '../objects/power_up.dart';
+import 'fireball.dart';
 import 'water_enemy.dart';
 
 class EmberPlayer extends SpriteAnimationComponent
@@ -22,6 +24,18 @@ class EmberPlayer extends SpriteAnimationComponent
   final double terminalVelocity = 150;
   bool hasJumped = false;
   bool hitByEnemy = false;
+
+  //Power-up state. Times are in seconds.
+  static const double powerUpDuration = 15;
+  //Flicker begins when this many seconds are left.
+  static const double flickerWhenBelow = 3;
+  double powerUpTimeLeft = 0;
+  bool get isPoweredUp => powerUpTimeLeft > 0;
+  bool _showPowerLook = false;
+
+  //Shooting state.
+  static const double shootCooldown = 0.35;
+  double _shootTimer = 0;
 
   EmberPlayer({
     required super.position,
@@ -39,6 +53,10 @@ class EmberPlayer extends SpriteAnimationComponent
         ? 1
         : 0;
     hasJumped = keysPressed.contains(LogicalKeyboardKey.space);
+    //Shoot a fireball when F is pressed.
+    if (event is KeyDownEvent && event.logicalKey == LogicalKeyboardKey.keyF) {
+      shoot();
+    }//end of if
     return true;
   }//end of onKeyEvent
 
@@ -64,23 +82,81 @@ class EmberPlayer extends SpriteAnimationComponent
         // collision normal by separation distance.
         position += collisionNormal.scaled(separationDistance);
       }//end of if
-
-      if (other is Star) {
-        other.removeFromParent();
-        game.starsCollected++;
-      }//end of if
     }//end of if
 
     super.onCollision(intersectionPoints, other);
 
+    //Collect the star and add to the score.
     if (other is Star) {
       other.removeFromParent();
-    }
+      game.starsCollected++;
+    }//end of if
 
-    if (other is WaterEnemy) {
-      hit();
-    }
+    //Collect the power up and start (or restart) the timer.
+    if (other is PowerUp) {
+      other.removeFromParent();
+      powerUpTimeLeft = powerUpDuration;
+    }//end of if
+
+    //While powered up ember pops the drop and earns a point,
+    //otherwise she gets hurt.
+    if (other is WaterEnemy && !other.isPopped) {
+      if (isPoweredUp) {
+        other.pop();
+        game.starsCollected++;
+      }//end of if
+      else {
+        hit();
+      }//end of else
+    }//end of if
   }//end of onCollision
+
+  void shoot() {
+    //Do not shoot while cooling down or when the game is over.
+    if (_shootTimer > 0 || game.health <= 0) return;
+    _shootTimer = shootCooldown;
+    //A negative x scale means ember is facing left.
+    final facing = scale.x < 0 ? -1 : 1;
+    //Start the fireball just in front of ember.
+    game.world.add(
+      Fireball(
+        position: position + Vector2(facing * 40.0, 0),
+        direction: facing,
+      ),
+    );
+  }//end of shoot
+
+  void _updatePowerUp(double dt) {
+    //Count down the power up timer.
+    if (powerUpTimeLeft > 0) {
+      powerUpTimeLeft = (powerUpTimeLeft - dt).clamp(0.0, powerUpDuration).toDouble();
+    }//end of if
+
+    //While time is running out, switch the look on and off about 8 times a second.
+    final flickerOff = powerUpTimeLeft < flickerWhenBelow &&
+        (powerUpTimeLeft * 8).floor().isOdd;
+    _showPowerLook = isPoweredUp && !flickerOff;
+
+    //Tint ember gold while powered up. Null removes the tint.
+    paint.colorFilter = _showPowerLook
+        ? const ColorFilter.mode(Color(0xFFFFD54F), BlendMode.srcATop)
+        : null;
+  }//end of _updatePowerUp
+
+  @override
+  void render(Canvas canvas) {
+    if (_showPowerLook) {
+      //Draw a soft glowing aura behind ember.
+      canvas.drawCircle(
+        Offset(size.x / 2, size.y / 2),
+        size.x * 0.7,
+        Paint()
+          ..color = const Color(0x66FFB300)
+          ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 10),
+      );
+    }//end of if
+    super.render(canvas);
+  }//end of render
 
   // This method runs an opacity effect on ember
 // to make it blink.
@@ -104,6 +180,10 @@ class EmberPlayer extends SpriteAnimationComponent
 
   @override
   void update(double dt) {
+    //Update the power up timer and look.
+    _updatePowerUp(dt);
+    //Count down the shooting cooldown.
+    if (_shootTimer > 0) _shootTimer -= dt;
     velocity.x = horizontalDirection * moveSpeed;
     position += velocity * dt;
     super.update(dt);

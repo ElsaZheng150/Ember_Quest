@@ -5,6 +5,7 @@ import 'actors/water_enemy.dart';
 import 'managers/segment_manager.dart';
 import 'objects/ground_block.dart';
 import 'objects/platform_block.dart';
+import 'objects/power_up.dart';
 import 'objects/star.dart';
 import 'package:flutter/material.dart';
 import 'package:flame/events.dart';
@@ -83,6 +84,13 @@ class EmberQuestGame extends FlameGame
         case Star:
           world.add(
             Star(
+              gridPosition: block.gridPosition,
+              xOffset: xPositionOffset,
+            ),
+          );
+        case PowerUp:
+          world.add(
+            PowerUp(
               gridPosition: block.gridPosition,
               xOffset: xPositionOffset,
             ),
